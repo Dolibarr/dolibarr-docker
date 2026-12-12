@@ -429,8 +429,10 @@ function run()
 
   if [[ ${CURRENT_UID} -ne ${WWW_USER_ID} || ${CURRENT_GID} -ne ${WWW_GROUP_ID} ]]; then
     # Refresh file ownership cause it has changed
-    echo "As UID / GID have changed from default, update ownership for files in /var/ww ..."
-    chown -R www-data:www-data /var/www
+    echo "As UID / GID have changed from default, update ownership for files in /var/www/html and /var/www/documents ..."
+    # Do not chown /var/www/scripts: it must stay root owned so www-data can not
+    # plant a script into before-starting.d that we would execute as root.
+    chown -R www-data:www-data /var/www/html /var/www/documents
   else
     # Reducing load on init : change ownership only for volumes declared in docker
     echo "Update ownership for files in /var/www/documents ..."

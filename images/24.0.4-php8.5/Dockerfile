@@ -120,7 +120,10 @@ RUN curl -fLSs https://github.com/Dolibarr/dolibarr/archive/${DOLI_VERSION}.tar.
     rm -rf /tmp/* && \
     mkdir -p /var/www/documents && \
     mkdir -p /var/www/html/custom && \
-    chown -R www-data:www-data /var/www && \
+    # Keep /var/www/scripts owned by root: it is not writable by the web server user,
+    # so www-data can not plant a script into before-starting.d that docker-run.sh
+    # would execute as root at next start (www-data to root privilege escalation).
+    chown -R www-data:www-data /var/www/html /var/www/documents && \
     chmod -R u-w /var/www/html
 
 EXPOSE 80
